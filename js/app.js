@@ -615,21 +615,43 @@
     return String(S.fileName).replace(/\.pdf$/i, '') + ' - SADEK.pdf';
   }
 
+  /* النص بيترسم على canvas بنفس شكل المعاينة، وبيتحول صورة PNG عالية الدقة
+     وبيتدرج في الملف — كده الملف المحفوظ مطابق للمعاينة بالظبط. */
+  function textToImage(o) {
+    var scale = 4;
+    var lines = objLines(o);
+    var lh = o.size * PDFText.LINE_H;
+    var h = Math.max(lh, lines.length * lh);
+    var w = Math.max(8, o.w);
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.ceil(w * scale));
+    c.height = Math.max(1, Math.ceil(h * scale));
+    var ctx = c.getContext('2d');
+    ctx.scale(scale, scale);
+    ctx.font = (o.bold ? '700 ' : '400 ') + o.size + 'px ' + FONTS[o.family].css;
+    ctx.fillStyle = o.color;
+    ctx.direction = o.dir || 'rtl';
+    ctx.textBaseline = 'alphabetic';
+    lines.forEach(function (ln, i) {
+      if (!ln) return;
+      var base = i * lh + o.size * PDFText.ASC;
+      var x;
+      if (o.align === 'right') { ctx.textAlign = 'right'; x = w; }
+      else if (o.align === 'center') { ctx.textAlign = 'center'; x = w / 2; }
+      else { ctx.textAlign = 'left'; x = 0; }
+      ctx.fillText(ln, x, base);
+    });
+    return Promise.resolve(c.toDataURL('image/png'));
+  }
+
   function buildPdf() {
     var PDFLib = window.PDFLib;
     var cache = {};
     var doc;
     return PDFLib.PDFDocument.load(S.bytes, { ignoreEncryption: true }).then(function (d) {
       doc = d;
-      doc.registerFontkit(window.fontkit);
       return loadFonts();
     }).then(function () {
-      function getFont(family, bold) {
-        var key = family + (bold ? '-b' : '-r');
-        if (cache[key]) return Promise.resolve(cache[key]);
-        var bytes = fontData[family][bold ? 'bold' : 'reg'];
-        return doc.embedFont(bytes, { subset: true }).then(function (f) { cache[key] = f; return f; });
-      }
       var pages = doc.getPages();
       var chain = Promise.resolve();
       for (var i = 1; i <= S.numPages; i++) {
@@ -644,8 +666,11 @@
             items.forEach(function (o) {
               seq = seq.then(function () {
                 if (o.t === 'text') {
-                  return getFont(o.family, o.bold).then(function (font) {
-                    PDFText.drawTextObject(page, o, objLines(o), font, H, PDFLib.rgb);
+                  return textToImage(o).then(function (dataUrl) {
+                    return doc.embedPng(dataUrl).then(function (png) {
+                      var h = objH(o);
+                      page.drawImage(png, { x: o.x, y: H - o.y - h, width: o.w, height: h });
+                    });
                   });
                 }
                 if (o.t === 'ink') {
