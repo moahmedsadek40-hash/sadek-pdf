@@ -122,6 +122,7 @@
           pageWrap.hidden = false;
           $('bottombar').hidden = false;
           $('saveBtn').disabled = false;
+          $('nativeBtn').disabled = false;
           $('pageCount').textContent = S.numPages;
           $('pageInput').max = S.numPages;
           $('pageInput').value = 1;
@@ -768,6 +769,15 @@
     }).catch(function (e) {
       toast('مشكلة وأنا بحفظ: ' + (e && e.message ? e.message : e));
     }).then(function () { busy(false); });
+  });
+
+  $('nativeBtn').addEventListener('click', function () {
+    if (!S.bytes) return;
+    var blob = new Blob([S.bytes], { type: 'application/pdf' });
+    var url = URL.createObjectURL(blob);
+    var w = window.open(url, '_blank');
+    if (!w) { toast('المتصفح منع الفتح — اسمح بالنوافذ المنبثقة وجرب تاني'); return; }
+    setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
   });
 
   /* ---------- compress ---------- */
