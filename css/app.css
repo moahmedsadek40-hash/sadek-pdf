@@ -213,3 +213,9 @@ input,textarea{font-family:inherit}
   background:var(--panel2); color:var(--ink); border:1px solid var(--line);
   border-radius:8px; padding:5px 8px; font-size:13px;
 }
+
+/* hidden-but-focusable file inputs */
+.offscreen{
+  position:absolute; width:1px; height:1px; opacity:0; left:-9999px; top:auto;
+  overflow:hidden; pointer-events:none;
+}

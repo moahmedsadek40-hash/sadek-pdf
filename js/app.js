@@ -830,6 +830,15 @@
     window._rt = setTimeout(function () { if (S.pdf) fitWidth(); }, 250);
   });
 
+  /* hook بسيط للاختبار والتشغيل الآلي */
+  window.SadekPDF = {
+    state: S,
+    build: buildPdf,
+    setTool: setTool,
+    addObject: function (o) { list(o.page || S.page).push(o); recalc(o); drawOverlay(); },
+    redraw: drawOverlay
+  };
+
   /* boot */
   loadFonts();
   syncOptions();
