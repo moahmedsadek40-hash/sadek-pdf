@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SADEK .PDF — تحرير وضغط ملفات PDF بالعربي</title>
+<meta name="description" content="أداة مجانية تفتح في المتصفح لتعديل ملفات PDF بالعربي: إضافة نص عربي متصل، رسم، تظليل، تغطية، صور، وضغط حجم الملف. ملفاتك لا تخرج من جهازك.">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">SADEK<span class="dot">.</span>PDF</span>
+    <span class="tag">تحرير وضغط PDF — بالعربي</span>
+  </div>
+  <div class="actions">
+    <button id="openBtn" class="btn primary" type="button">افتح PDF</button>
+    <button id="saveBtn" class="btn" type="button" disabled>حفظ نسخة</button>
+    <button id="compressBtn" class="btn ghost" type="button">ضغط ملف</button>
+    <button id="helpBtn" class="btn icon" type="button" aria-label="مساعدة">؟</button>
+  </div>
+</header>
+
+<input id="fileInput" type="file" accept="application/pdf,.pdf" hidden>
+<input id="imgInput" type="file" accept="image/*" hidden>
+
+<main id="app">
+  <div class="toolbar" id="toolbar">
+    <div class="tools" role="toolbar" aria-label="أدوات التحرير">
+      <button class="tool active" data-tool="select" type="button" title="تحديد وتحريك">
+        <svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10.6 19z"/></svg><span>تحديد</span>
+      </button>
+      <button class="tool" data-tool="text" type="button" title="إضافة نص">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16v3h-6v11h-4V8H4z"/></svg><span>نص</span>
+      </button>
+      <button class="tool" data-tool="pickup" type="button" title="خد الخط من نص موجود في الملف">
+        <svg viewBox="0 0 24 24"><path d="M15 3l6 6-3 3-6-6z"/><path d="M12 6L4 14l-1 7 7-1 8-8z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>خط الملف</span>
+      </button>
+      <button class="tool" data-tool="ink" type="button" title="قلم حر">
+        <svg viewBox="0 0 24 24"><path d="M3 21l4-1 11-11-3-3L4 17z"/><path d="M14 5l3 3 2-2-3-3z"/></svg><span>قلم</span>
+      </button>
+      <button class="tool" data-tool="rect" type="button" title="مستطيل">
+        <svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>مستطيل</span>
+      </button>
+      <button class="tool" data-tool="highlight" type="button" title="تظليل">
+        <svg viewBox="0 0 24 24"><path d="M6 15l7-7 4 4-7 7H6z"/><path d="M15 3l6 6-3 3-6-6z"/></svg><span>تظليل</span>
+      </button>
+      <button class="tool" data-tool="whiteout" type="button" title="تغطية بمساحة بيضاء">
+        <svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></svg><span>تغطية</span>
+      </button>
+      <button class="tool" data-tool="image" type="button" title="إدراج صورة أو توقيع">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="10" r="1.7"/><path d="M4 17l5-5 4 4 3-3 4 4z"/></svg><span>صورة</span>
+      </button>
+      <button class="tool" data-tool="erase" type="button" title="مسح عنصر">
+        <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4h6v3H9z"/></svg><span>مسح</span>
+      </button>
+    </div>
+    <div class="tools2">
+      <button id="undoBtn" class="tool mini" type="button" title="تراجع" disabled>
+        <svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 010 12" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+      <button id="redoBtn" class="tool mini" type="button" title="إعادة" disabled>
+        <svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5"/><path d="M20 12H10a6 6 0 000 12" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="options" id="options">
+    <label class="opt">
+      <span>خط</span>
+      <select id="familySelect">
+        <option value="cairo">كايرو</option>
+        <option value="plex">IBM بلكس</option>
+        <option value="tajawal">تجوال</option>
+      </select>
+    </label>
+    <label class="opt">
+      <span>حجم</span>
+      <input id="sizeInput" type="number" min="6" max="160" step="1" value="18">
+    </label>
+    <label class="opt">
+      <span>لون</span>
+      <input id="colorInput" type="color" value="#111111">
+    </label>
+    <button id="boldBtn" class="chip" type="button" title="خط عريض"><b>ع</b></button>
+    <span class="sep"></span>
+    <button class="chip align active" data-align="right" type="button" title="محاذاة يمين">يمين</button>
+    <button class="chip align" data-align="center" type="button" title="محاذاة وسط">وسط</button>
+    <button class="chip align" data-align="left" type="button" title="محاذاة شمال">شمال</button>
+    <span class="sep"></span>
+    <button id="deleteBtn" class="chip danger" type="button" title="احذف العنصر المحدد">احذف المحدد</button>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="empty" id="emptyState">
+      <div class="emptyCard">
+        <h1>SADEK<span class="dot">.</span>PDF</h1>
+        <p>افتح ملف PDF وعدّل عليه بالعربي: أضف نص، ارسم، ظلّل، غطّي كلام، ضيف صورة أو توقيع… وبعدين احفظ نسخة جديدة.</p>
+        <p class="muted">كل الشغل بيحصل جوه متصفحك — الملف مش بيترفع على أي سيرفر.</p>
+        <button id="openBtn2" class="btn primary big" type="button">اختار ملف PDF</button>
+        <p class="hint">أو اسحب الملف وارميه هنا</p>
+      </div>
+    </div>
+    <div class="pagewrap" id="pageWrap" hidden>
+      <canvas id="pageCanvas"></canvas>
+      <canvas id="ovCanvas"></canvas>
+      <textarea id="textEditor" spellcheck="false" hidden></textarea>
+      <div id="handle" class="handle" hidden></div>
+    </div>
+  </div>
+</main>
+
+<footer class="bottombar" id="bottombar" hidden>
+  <button id="prevBtn" class="btn small" type="button">‹ السابق</button>
+  <span class="pageinfo"><input id="pageInput" type="number" min="1" value="1"> / <span id="pageCount">1</span></span>
+  <button id="nextBtn" class="btn small" type="button">التالي ›</button>
+  <span class="sep"></span>
+  <button id="zoomOut" class="btn small" type="button">−</button>
+  <span id="zoomLabel" class="zoomlabel">100%</span>
+  <button id="zoomIn" class="btn small" type="button">+</button>
+  <button id="fitBtn" class="btn small ghost" type="button">ملء العرض</button>
+</footer>
+
+<div class="modal" id="compressModal" hidden>
+  <div class="sheet">
+    <h2>ضغط ملف PDF</h2>
+    <p class="muted">اختار الملف واختار مستوى الضغط، وهتلاقي الحجم قبل وبعد.</p>
+    <input id="cFileInput" type="file" accept="application/pdf,.pdf">
+    <div class="levels" id="levels">
+      <label class="level"><input type="radio" name="lvl" value="light" checked>
+        <span><b>خفيف</b><small>جودة عالية — أقل توفير</small></span></label>
+      <label class="level"><input type="radio" name="lvl" value="medium">
+        <span><b>متوسط</b><small>توازن بين الجودة والحجم</small></span></label>
+      <label class="level"><input type="radio" name="lvl" value="strong">
+        <span><b>قوي</b><small>أصغر حجم — الجودة أقل</small></span></label>
+    </div>
+    <div class="cresult" id="cResult" hidden></div>
+    <div class="sheetActions">
+      <button id="cRun" class="btn primary" type="button" disabled>اضغط الملف</button>
+      <button id="cDownload" class="btn" type="button" hidden>نزّل الملف المضغوط</button>
+      <button id="cClose" class="btn ghost" type="button">إغلاق</button>
+    </div>
+    <p class="note">ملحوظة: الضغط بيحوّل صفحات الملف لصور، فالنص بعد كده مش هيتحدد ولا يتنسخ — بيبقى شكله زي الأصل بالظبط.</p>
+  </div>
+</div>
+
+<div class="modal" id="helpModal" hidden>
+  <div class="sheet">
+    <h2>إزاي تستخدم SADEK .PDF</h2>
+    <ol class="help">
+      <li><b>افتح PDF</b> من زرار فوق، أو اسحب الملف على الصفحة.</li>
+      <li>اختار أداة: <b>نص</b> تكتب بيه عربي/إنجليزي، <b>قلم</b> للرسم، <b>مستطيل</b> و<b>تظليل</b> و<b>تغطية</b> لتغطية كلام قديم، <b>صورة</b> لإدراج توقيع أو صورة، <b>مسح</b> تحذف عنصر.</li>
+      <li>النص العربي بيتكتب متصل وصح من اليمين للشمال، وبيطلع في الملف المحفوظ بنفس الشكل اللي شايفه.</li>
+      <li>اسحب أي عنصر لتغيير مكانه، واسحب المقبض اللي تحت العنصر لتغيير عرضه (للنص) أو حجمه (للصورة).</li>
+      <li><b>حفظ نسخة</b> بينزّل ملف جديد فيه التعديلات — الملف الأصلي مش بيتغير.</li>
+      <li>عايز تصغّر حجم ملف؟ زرار <b>ضغط ملف</b> فوق.</li>
+    </ol>
+    <p class="note">الأداة شغالة في المتصفح بس: مفيش رفع لأي سيرفر، ومفيش حساب، ومجانية.</p>
+    <div class="sheetActions"><button id="helpClose" class="btn primary" type="button">تمام</button></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<div id="busy" class="busy" hidden><div class="spinner"></div><span id="busyText">شغال…</span></div>
+
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/fontkit.umd.min.js"></script>
+<script src="js/pdftext.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
