@@ -232,3 +232,17 @@ input,textarea{font-family:inherit}
 .sw.active{border-color:#fff; box-shadow:0 0 0 2px var(--accent)}
 .hlbar input[type=color]{width:30px; height:28px}
 .hlbar input[type=range]{width:90px; accent-color:var(--accent)}
+
+/* bold button */
+.chip.bold{display:inline-flex; align-items:center; gap:6px; font-weight:700}
+.chip.bold .bmark{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:19px; height:19px; border-radius:5px; background:#24344f; color:#cfe9ff;
+  font-weight:900; font-size:12px; font-family:system-ui,sans-serif;
+}
+.chip.bold.active{background:var(--accent); border-color:var(--accent); color:#06231f}
+.chip.bold.active .bmark{background:#06231f; color:#7ff0da}
+
+/* image bar */
+.imgbar{display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+.hintMini{color:var(--muted); font-size:12px}

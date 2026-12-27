@@ -167,6 +167,7 @@
 
   function drawOverlay() {
     if (!S.pdf) return;
+    syncBars();
     var ctx = ov.getContext('2d'), dpr = S.dpr, z = S.zoom;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, ov.width / dpr, ov.height / dpr);
@@ -230,6 +231,13 @@
     handle.style.top = ((o.y + objH(o)) * z - 8) + 'px';
   }
 
+  function setHidden(el, v) { if (el && el.hidden !== v) el.hidden = v; }
+  function syncBars() {
+    var isImgSel = !!(S.sel && S.sel.t === 'img');
+    setHidden($('hlBar'), S.tool !== 'highlight');
+    setHidden($('imgBar'), !(S.tool === 'image' || isImgSel));
+  }
+
   function updateZoomLabel() { $('zoomLabel').textContent = Math.round(S.zoom * 100) + '%'; }
 
   function fitWidth() {
@@ -271,8 +279,7 @@
       b.classList.toggle('active', b.getAttribute('data-tool') === t);
     });
     if (t !== 'select' && S.sel) { S.sel = null; drawOverlay(); }
-    var hlBar = $('hlBar');
-    if (hlBar) hlBar.hidden = (t !== 'highlight');
+    syncBars();
     if (t === 'pickup') buildTextIndex(S.page);
   }
 
@@ -435,7 +442,9 @@
     } else if (d.mode === 'resize') {
       var right = d.ox + d.ow;
       var nx = Math.min(p.x, right - 30);
-      d.o.x = nx; d.o.w = right - nx; recalc(d.o);
+      d.o.x = nx; d.o.w = right - nx;
+      if (d.o.t === 'img' && d.ratio) { d.o.h = d.o.w / d.ratio; }
+      else recalc(d.o);
     }
     if (!raf) raf = requestAnimationFrame(function () { raf = null; drawOverlay(); });
   }
@@ -469,7 +478,8 @@
     e.stopPropagation();
     if (!S.sel) return;
     snapshot();
-    S.drag = { mode: 'resize', o: S.sel, ox: S.sel.x, ow: S.sel.w };
+    S.drag = { mode: 'resize', o: S.sel, ox: S.sel.x, ow: S.sel.w,
+      ratio: (S.sel.t === 'img' && S.sel.h) ? (S.sel.w / S.sel.h) : 0 };
     try { handle.setPointerCapture(e.pointerId); } catch (err) {}
   });
   handle.addEventListener('pointermove', onMove);
@@ -771,6 +781,35 @@
     }).then(function () { busy(false); });
   });
 
+  function scaleImg(o, f) {
+    var pw = S.sizes[S.page - 1].w, ph = S.sizes[S.page - 1].h;
+    var cx = o.x + o.w / 2, cy = o.y + o.h / 2;
+    var nw = clamp(o.w * f, 24, pw * 0.98);
+    var nh = nw * (o.h / o.w);
+    if (nh > ph * 0.98) { nh = ph * 0.98; nw = nh * (o.w / o.h); }
+    o.w = nw; o.h = nh;
+    o.x = clamp(cx - nw / 2, 0, Math.max(0, pw - nw));
+    o.y = clamp(cy - nh / 2, 0, Math.max(0, ph - nh));
+    drawOverlay(); updateHandle();
+  }
+  function selImg() {
+    if (!S.sel || S.sel.t !== 'img') { toast('اختار صورة الأول (أداة تحديد)'); return null; }
+    return S.sel;
+  }
+  $('imgBig').addEventListener('click', function () { var o = selImg(); if (o) { snapshot(); scaleImg(o, 1.15); } });
+  $('imgSmall').addEventListener('click', function () { var o = selImg(); if (o) { snapshot(); scaleImg(o, 0.87); } });
+  $('imgFit').addEventListener('click', function () {
+    var o = selImg(); if (!o) return;
+    var pw = S.sizes[S.page - 1].w;
+    snapshot();
+    var cx = o.x + o.w / 2, cy = o.y + o.h / 2;
+    var nw = pw * 0.9, nh = nw * (o.h / o.w);
+    o.w = nw; o.h = nh;
+    o.x = clamp(cx - nw / 2, 0, Math.max(0, pw - nw));
+    o.y = clamp(cy - nh / 2, 0, Math.max(0, S.sizes[S.page - 1].h - nh));
+    drawOverlay(); updateHandle();
+  });
+
   $('nativeBtn').addEventListener('click', function () {
     if (!S.bytes) return;
     var blob = new Blob([S.bytes], { type: 'application/pdf' });
@@ -876,14 +915,19 @@
     fr.onload = function () {
       var im = new Image();
       im.onload = function () {
-        var maxW = Math.min(220, S.sizes[S.page - 1].w * 0.6);
-        var scale = Math.min(maxW / im.naturalWidth, 1);
+        var pw = S.sizes[S.page - 1].w, ph = S.sizes[S.page - 1].h;
+        var maxW = Math.min(pw * 0.6, 260);
+        var scale = Math.min(maxW / im.naturalWidth, (ph * 0.6) / im.naturalHeight, 1);
         var w = im.naturalWidth * scale, h = im.naturalHeight * scale;
+        var x = clamp(p.x - w / 2, 2, Math.max(2, pw - w - 2));
+        var y = clamp(p.y - h / 2, 2, Math.max(2, ph - h - 2));
         snapshot();
-        var o = { t: 'img', x: p.x, y: p.y, w: w, h: h, src: im.src };
+        var o = { t: 'img', x: x, y: y, w: w, h: h, src: im.src };
         list(S.page).push(o);
         S.sel = o;
+        setTool('select');
         drawOverlay();
+        toast('الصورة اتحطت — اسحبها تحرّكها، والمربع اللي تحتها يكبّرها');
       };
       im.src = fr.result;
     };

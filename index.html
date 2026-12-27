@@ -7,7 +7,7 @@
 <meta name="description" content="أداة مجانية تفتح في المتصفح لتعديل ملفات PDF بالعربي: إضافة نص عربي متصل، رسم، تظليل، تغطية، صور، وضغط حجم الملف. ملفاتك لا تخرج من جهازك.">
 <meta name="theme-color" content="#0f172a">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/app.css?v=10">
+<link rel="stylesheet" href="css/app.css?v=11">
 </head>
 <body>
 
@@ -86,7 +86,7 @@
       <span>لون</span>
       <input id="colorInput" type="color" value="#111111">
     </label>
-    <button id="boldBtn" class="chip" type="button" title="خط عريض"><b>ع</b></button>
+    <button id="boldBtn" class="chip bold" type="button" title="خط عريض (Bold)"><span class="bmark">B</span> عريض</button>
     <span class="sep"></span>
     <button class="chip align active" data-align="right" type="button" title="محاذاة يمين">يمين</button>
     <button class="chip align" data-align="center" type="button" title="محاذاة وسط">وسط</button>
@@ -103,6 +103,13 @@
       <button class="sw" type="button" data-hl="#d0b3ff" style="--c:#d0b3ff" title="بنفسجي"></button>
       <input id="hlCustom" type="color" value="#ffe066" title="لون تاني">
       <label class="opt"><span>شفافية</span><input id="hlAlpha" type="range" min="10" max="70" step="5" value="35"></label>
+    </div>
+    <div class="imgbar" id="imgBar" hidden>
+      <span class="hlLabel">الصورة المحددة</span>
+      <button id="imgBig" class="chip" type="button" title="كبّر الصورة">أكبر +</button>
+      <button id="imgSmall" class="chip" type="button" title="صغّر الصورة">أصغر −</button>
+      <button id="imgFit" class="chip" type="button" title="رجّع العرض الأصلي">عرض الصفحة</button>
+      <span class="hintMini">اسحب الصورة نفسها تحرّكها، واسحب المربع اللي تحت الصورة تكبّرها</span>
     </div>
   </div>
 
@@ -180,7 +187,7 @@
 
 <script src="vendor/pdf.min.js"></script>
 <script src="vendor/pdf-lib.min.js"></script>
-<script src="js/pdftext.js?v=10"></script>
-<script src="js/app.js?v=10"></script>
+<script src="js/pdftext.js?v=11"></script>
+<script src="js/app.js?v=11"></script>
 </body>
 </html>
