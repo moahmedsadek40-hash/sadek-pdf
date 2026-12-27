@@ -220,3 +220,15 @@ input,textarea{font-family:inherit}
   position:absolute; width:1px; height:1px; opacity:0; left:-9999px; top:auto;
   overflow:hidden; pointer-events:none;
 }
+
+/* highlight palette */
+.hlbar{display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+.hlLabel{color:var(--muted); font-size:12.5px}
+.sw{
+  width:24px; height:24px; border-radius:50%; border:2px solid #24344f;
+  background:var(--c); padding:0; transition:transform .12s, box-shadow .12s;
+}
+.sw:hover{transform:scale(1.08)}
+.sw.active{border-color:#fff; box-shadow:0 0 0 2px var(--accent)}
+.hlbar input[type=color]{width:30px; height:28px}
+.hlbar input[type=range]{width:90px; accent-color:var(--accent)}

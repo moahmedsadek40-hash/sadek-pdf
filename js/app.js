@@ -22,7 +22,7 @@
     bytes: null, pdf: null, numPages: 0, sizes: [], page: 1, zoom: 1,
     fileName: 'ملف.pdf',
     tool: 'select', objs: {}, sel: null, undo: [], redo: [],
-    opts: { size: 18, color: '#111111', bold: false, align: 'right', family: 'cairo', ink: 2.5 },
+    opts: { size: 18, color: '#111111', bold: false, align: 'right', family: 'cairo', ink: 2.5, hlColor: '#ffe066', hlAlpha: 0.35 },
     textIndex: {}, editing: null, drag: null, pendingImage: null,
     dpr: Math.min(window.devicePixelRatio || 1, 2),
     busy: 0
@@ -105,7 +105,8 @@
         data: bytes.slice(0),
         cMapUrl: 'vendor/cmaps/',
         cMapPacked: true,
-        standardFontDataUrl: 'vendor/standard_fonts/'
+        standardFontDataUrl: 'vendor/standard_fonts/',
+        disableFontFace: true
       }).promise.then(function (pdf) {
         S.pdf = pdf; S.bytes = bytes; S.numPages = pdf.numPages;
         S.page = 1; S.objs = {}; S.sel = null; S.undo = []; S.redo = []; S.textIndex = {};
@@ -269,6 +270,8 @@
       b.classList.toggle('active', b.getAttribute('data-tool') === t);
     });
     if (t !== 'select' && S.sel) { S.sel = null; drawOverlay(); }
+    var hlBar = $('hlBar');
+    if (hlBar) hlBar.hidden = (t !== 'highlight');
     if (t === 'pickup') buildTextIndex(S.page);
   }
 
@@ -389,8 +392,8 @@
     }
     if (tool === 'rect' || tool === 'highlight' || tool === 'whiteout') {
       snapshot();
-      var color = tool === 'highlight' ? '#ffe066' : tool === 'whiteout' ? '#ffffff' : S.opts.color;
-      var r = { t: 'rect', x: p.x, y: p.y, w: 0, h: 0, color: color, opacity: tool === 'highlight' ? 0.35 : 1 };
+      var color = tool === 'highlight' ? S.opts.hlColor : tool === 'whiteout' ? '#ffffff' : S.opts.color;
+      var r = { t: 'rect', x: p.x, y: p.y, w: 0, h: 0, color: color, opacity: tool === 'highlight' ? S.opts.hlAlpha : 1, hl: tool === 'highlight' };
       list(S.page).push(r);
       S.drag = { mode: 'rect', o: r, sx: p.x, sy: p.y };
       drawOverlay();
@@ -400,6 +403,10 @@
     var h = hitTest(p);
     if (h) {
       S.sel = h;
+      if (h.t === 'rect' && h.hl) {
+        S.opts.hlColor = h.color; S.opts.hlAlpha = h.opacity == null ? 0.35 : h.opacity;
+        $('hlBar').hidden = false; syncHl();
+      }
       if (h.t !== 'ink') S.drag = { mode: 'move', o: h, sx: p.x, sy: p.y, ox: h.x, oy: h.y };
       else S.drag = { mode: 'moveink', o: h, sx: p.x, sy: p.y, pts: h.pts.map(function (q) { return [q[0], q[1]]; }) };
       drawOverlay();
@@ -576,6 +583,38 @@
   $('deleteBtn').addEventListener('click', function () {
     if (!S.sel) { toast('اختار عنصر الأول'); return; }
     snapshot(); removeObj(S.sel);
+  });
+
+  /* ---------- ألوان التظليل ---------- */
+  function syncHl() {
+    document.querySelectorAll('.sw').forEach(function (b) {
+      b.classList.toggle('active', (b.getAttribute('data-hl') || '').toLowerCase() === String(S.opts.hlColor).toLowerCase());
+    });
+    var cu = $('hlCustom');
+    if (cu && /^#[0-9a-f]{6}$/i.test(S.opts.hlColor)) cu.value = S.opts.hlColor;
+    var al = $('hlAlpha');
+    if (al) al.value = Math.round(S.opts.hlAlpha * 100);
+  }
+  function applyHlToSelection() {
+    var o = S.sel;
+    if (o && o.t === 'rect' && o.hl) {
+      o.color = S.opts.hlColor;
+      o.opacity = S.opts.hlAlpha;
+      drawOverlay();
+    }
+  }
+  document.querySelectorAll('.sw').forEach(function (b) {
+    b.addEventListener('click', function () {
+      S.opts.hlColor = b.getAttribute('data-hl');
+      syncHl(); applyHlToSelection();
+    });
+  });
+  $('hlCustom').addEventListener('input', function () {
+    S.opts.hlColor = this.value; syncHl(); applyHlToSelection();
+  });
+  $('hlAlpha').addEventListener('input', function () {
+    S.opts.hlAlpha = clamp(parseInt(this.value, 10) / 100, 0.1, 0.7);
+    applyHlToSelection();
   });
 
   /* ---------- pages / zoom ---------- */
@@ -758,7 +797,8 @@
           data: new Uint8Array(b).slice(0),
           cMapUrl: 'vendor/cmaps/',
           cMapPacked: true,
-          standardFontDataUrl: 'vendor/standard_fonts/'
+          standardFontDataUrl: 'vendor/standard_fonts/',
+          disableFontFace: true
         }).promise;
       })
       .then(function (pdf) {
@@ -877,5 +917,6 @@
   /* boot */
   loadFonts();
   syncOptions();
+  syncHl();
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
 })();

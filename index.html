@@ -7,7 +7,7 @@
 <meta name="description" content="أداة مجانية تفتح في المتصفح لتعديل ملفات PDF بالعربي: إضافة نص عربي متصل، رسم، تظليل، تغطية، صور، وضغط حجم الملف. ملفاتك لا تخرج من جهازك.">
 <meta name="theme-color" content="#0f172a">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/app.css?v=8">
+<link rel="stylesheet" href="css/app.css?v=9">
 </head>
 <body>
 
@@ -92,6 +92,17 @@
     <button class="chip align" data-align="left" type="button" title="محاذاة شمال">شمال</button>
     <span class="sep"></span>
     <button id="deleteBtn" class="chip danger" type="button" title="احذف العنصر المحدد">احذف المحدد</button>
+    <span class="sep"></span>
+    <div class="hlbar" id="hlBar" hidden>
+      <span class="hlLabel">لون التظليل</span>
+      <button class="sw" type="button" data-hl="#ffe066" style="--c:#ffe066" title="أصفر"></button>
+      <button class="sw" type="button" data-hl="#a7f3a0" style="--c:#a7f3a0" title="أخضر"></button>
+      <button class="sw" type="button" data-hl="#ffb3c8" style="--c:#ffb3c8" title="وردي"></button>
+      <button class="sw" type="button" data-hl="#9fd4ff" style="--c:#9fd4ff" title="أزرق"></button>
+      <button class="sw" type="button" data-hl="#d0b3ff" style="--c:#d0b3ff" title="بنفسجي"></button>
+      <input id="hlCustom" type="color" value="#ffe066" title="لون تاني">
+      <label class="opt"><span>شفافية</span><input id="hlAlpha" type="range" min="10" max="70" step="5" value="35"></label>
+    </div>
   </div>
 
   <div class="stage" id="stage">
@@ -168,7 +179,7 @@
 
 <script src="vendor/pdf.min.js"></script>
 <script src="vendor/pdf-lib.min.js"></script>
-<script src="js/pdftext.js?v=8"></script>
-<script src="js/app.js?v=8"></script>
+<script src="js/pdftext.js?v=9"></script>
+<script src="js/app.js?v=9"></script>
 </body>
 </html>
