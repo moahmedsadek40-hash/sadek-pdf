@@ -910,18 +910,20 @@
     var f = this.files && this.files[0];
     this.value = '';
     if (!f || !S.pdf) return;
-    var p = S.pendingImage || { x: 40, y: 40 };
+    var pw0 = S.sizes[S.page - 1].w, ph0 = S.sizes[S.page - 1].h;
+    var p = S.pendingImage || { x: pw0 / 2, y: ph0 * 0.5 };
     var fr = new FileReader();
     fr.onload = function () {
       var im = new Image();
       im.onload = function () {
         var pw = S.sizes[S.page - 1].w, ph = S.sizes[S.page - 1].h;
-        var maxW = Math.min(pw * 0.6, 260);
+        var maxW = Math.min(pw * 0.45, 220);
         var scale = Math.min(maxW / im.naturalWidth, (ph * 0.6) / im.naturalHeight, 1);
         var w = im.naturalWidth * scale, h = im.naturalHeight * scale;
         var x = clamp(p.x - w / 2, 2, Math.max(2, pw - w - 2));
         var y = clamp(p.y - h / 2, 2, Math.max(2, ph - h - 2));
         snapshot();
+        S.pendingImage = null;
         var o = { t: 'img', x: x, y: y, w: w, h: h, src: im.src };
         list(S.page).push(o);
         S.sel = o;
