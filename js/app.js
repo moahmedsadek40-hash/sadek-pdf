@@ -864,8 +864,8 @@
     redraw: drawOverlay
   };
 
-  /* boot — pdf.js بيوصل كـ module بعد شوية، فبنستنى الإشارة */
-  function boot() { loadFonts(); syncOptions(); }
-  if (window.pdfjsLib) boot();
-  else window.addEventListener('pdfjs-ready', boot, { once: true });
+  /* boot */
+  loadFonts();
+  syncOptions();
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
 })();

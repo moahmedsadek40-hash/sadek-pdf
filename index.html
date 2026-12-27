@@ -7,7 +7,7 @@
 <meta name="description" content="أداة مجانية تفتح في المتصفح لتعديل ملفات PDF بالعربي: إضافة نص عربي متصل، رسم، تظليل، تغطية، صور، وضغط حجم الملف. ملفاتك لا تخرج من جهازك.">
 <meta name="theme-color" content="#0f172a">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/app.css?v=6">
+<link rel="stylesheet" href="css/app.css?v=7">
 </head>
 <body>
 
@@ -166,24 +166,9 @@
 <div id="toast" class="toast" hidden></div>
 <div id="busy" class="busy" hidden><div class="spinner"></div><span id="busyText">شغال…</span></div>
 
-<script>
-  /* polyfill للمتصفحات الأقدم (pdf.js 4 محتاجها) */
-  if (typeof Promise.withResolvers !== 'function') {
-    Promise.withResolvers = function () {
-      var resolve, reject;
-      var promise = new Promise(function (res, rej) { resolve = res; reject = rej; });
-      return { promise: promise, resolve: resolve, reject: reject };
-    };
-  }
-</script>
-<script type="module">
-  import * as pdfjs from './vendor/pdf.min.mjs';
-  pdfjs.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.mjs';
-  window.pdfjsLib = pdfjs;
-  window.dispatchEvent(new Event('pdfjs-ready'));
-</script>
+<script src="vendor/pdf.min.js"></script>
 <script src="vendor/pdf-lib.min.js"></script>
-<script src="js/pdftext.js?v=6"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/pdftext.js?v=7"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>
