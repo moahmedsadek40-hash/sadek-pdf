@@ -101,7 +101,12 @@
     var fr = new FileReader();
     fr.onload = function () {
       var bytes = new Uint8Array(fr.result);
-      pdfjsLib.getDocument({ data: bytes.slice(0) }).promise.then(function (pdf) {
+      pdfjsLib.getDocument({
+        data: bytes.slice(0),
+        cMapUrl: 'vendor/cmaps/',
+        cMapPacked: true,
+        standardFontDataUrl: 'vendor/standard_fonts/'
+      }).promise.then(function (pdf) {
         S.pdf = pdf; S.bytes = bytes; S.numPages = pdf.numPages;
         S.page = 1; S.objs = {}; S.sel = null; S.undo = []; S.redo = []; S.textIndex = {};
         var jobs = [];
@@ -749,7 +754,12 @@
     new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.readAsArrayBuffer(cFile); })
       .then(function (b) {
         buf = b;
-        return pdfjsLib.getDocument({ data: new Uint8Array(b).slice(0) }).promise;
+        return pdfjsLib.getDocument({
+          data: new Uint8Array(b).slice(0),
+          cMapUrl: 'vendor/cmaps/',
+          cMapPacked: true,
+          standardFontDataUrl: 'vendor/standard_fonts/'
+        }).promise;
       })
       .then(function (pdf) {
         var PDFLib = window.PDFLib;
